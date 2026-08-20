@@ -118,14 +118,17 @@ app.patch('/user/:id',(req,res)=>{
     })
 })
 //delete user
-app.delete('/user/:id', (req, res) => {
+app.delete('/user/:id?', (req, res) => {
     fs.readFile(filePath, {encoding: 'utf-8'}, (err, data) => {
         if (err) return res.status(500).json({ message: err.message })
         const users = JSON.parse(data)
-        const id = Number(req.params.id)
+        const id = req.params.id ? Number(req.params.id) : Number(req.body?.id) //to get id as param or from body
+        if (!id){
+            return res.status(400).json({ message: "User required" }) //if there is no id from body or url
+        }
         const existingIndex = users.findIndex(user => user.id === id)
         if (existingIndex === -1) {
-            return res.status(404).json({ message: "User not found" })
+            return res.status(404).json({ message: "User not found" }) //if this id not found as user
         }
         users.splice(existingIndex, 1)
         fs.writeFile(filePath, JSON.stringify(users), (e) => {
